@@ -784,3 +784,187 @@ CREATE TABLE Transporte.Vehiculo(
 );
 print 'Tabla vehiculo creada';
 go
+
+--Crear tabla Tipo_Paquete
+if OBJECT_ID('Lugar.Tipo_Paquete', 'U') is not null
+begin
+	Drop Table Lugar.Tipo_Paquete;
+	print 'La tabla Lugar.Tipo_Paquete Eliminada'; 
+end
+go
+
+create table Lugar.Tipo_Paquete(
+	idtipopaquete int identity(1,1),
+	constraint PK_tipo_paquete primary key(idtipopaquete)
+
+);
+print 'La tabla tipo paquete creada';
+go
+
+--Crear tabla Paquete
+if OBJECT_ID('Lugar.Paquete', 'U') is not null
+begin
+	Drop Table Lugar.Paquete;
+	print 'La tabla Lugar.Paquete Eliminada'; 
+end
+go
+
+create table Lugar.Paquete(
+	idpaquete int identity(1,1),
+	constraint PK_id_paquete primary key(idpaquete),
+	nombre_paquete varchar(200) not null,
+	idtipopaquete int not null,
+	constraint FK_idtipopaquete
+	foreign key(idtipopaquete) references Lugar.Tipo_Paquete(idtipopaquete),
+	duracion_dias int not null,
+	duracion_noches int not null,
+	precio_base decimal(10,2) not null,
+	precio_persona_adicional decimal(10,2) default 0.00,
+	capacidad_min int default 1,
+	capacidad_max int default 10,
+	inc_hospedaje bit default 0,
+	inc_trasporte bit default 0,
+	inc_alimentacion bit default 0,
+	inc_guia bit default 0,
+	estado_paquete varchar(20) default 'Activo',
+	fecha_registro datetime default getdate(),
+	constraint CHK_estado_paquete
+	CHECK(estado_paquete in ('Activo', 'Inactivo', 'Promocion'))
+	);
+print 'La tabla pauete ccreada';
+go
+
+--Crear tabla Medio_Pago
+if OBJECT_ID('Ventas.Medio_Pago', 'U') is not null
+begin
+	Drop Table Ventas.Medio_Pago;
+	print 'La tabla Ventas.Medio_Pago Eliminada'; 
+end
+go
+
+create table Ventas.Medio_Pago(
+	idmediopago int identity(1,1),
+	constraint PK_medio_pago primary key(idmediopago),
+	nombre_medio varchar(50) not null,
+	constraint UQ_medio_pago unique(nombre_medio),
+	tipo varchar(30) not null,
+	constraint CHK_tipo_medio
+	check(tipo in ('Efectivo', 'Tarjeta', 'Transferencia', 'Billetera Digital')),
+	comision_porcentaje decimal(10,2) default 0.00,
+	fecha_registro datetime default getdate()
+);
+print 'La tabla medio pago creada';
+go
+
+--Crear tabla Estado_Reserva
+if OBJECT_ID('Ventas.Estado_Reserva', 'U') is not null
+begin
+	Drop Table Ventas.Estado_Reserva;
+	print 'La tabla Ventas.Estado_Reserva Eliminada'; 
+end
+go
+
+create table Ventas.Estado_Reserva(
+	idestadoreserva int identity(1,1),
+	constraint PK_estado_reserva primary key(idestadoreserva),
+	nombre varchar(30) not null,
+	descripcion varchar(max) null,
+	fecha_registro datetime default getdate()
+);
+print 'La tabla estado reserva creada';
+go
+
+--Crear tabla Reserva
+if OBJECT_ID('Ventas.Reserva', 'U') is not null
+begin
+	Drop Table Ventas.Reserva;
+	print 'La tabla Ventas.Reserva Eliminada'; 
+end
+go
+
+create table Ventas.Reserva(
+	idreserva int identity(1,1),
+	constraint PK_estado primary key(idreserva),
+	codigo_reserva varchar(20) not null,
+	constraint UQ_codigo_reserva unique(codigo_reserva),
+	idcliente int not null,
+	idpaquete int not null,
+	idempleado int not null,
+	idalojamiento int not null,
+	idhabitacion int not null,
+	fecha_reserva datetime default getdate(),
+	fecha_inicio date not null,
+	fecha_termini date not null,
+	precio_total decimal(10,2) not null,
+	idestadoreserva int not null,
+	observaciones varchar(500) null,
+	fecha_registro datetime default getdate(),
+	constraint FK_cliente_reserva
+	foreign key(idcliente) references Ventas.Cliente(idpersona),
+	constraint FK_paquete_en_reserva
+	foreign key(idpaquete) references Lugar.Paquete(idpaquete),
+	constraint FK_empleado_reserva
+	foreign key(idempleado) references RRHH.Empleado(idpersona),
+	constraint FK_alojamiento_reserva
+	foreign key(idalojamiento) references Hospedaje.Alojamiento(idalojamiento),
+	constraint FK_habitacion_reserva
+	foreign key(idhabitacion) references Hospedaje.Habitacion(idhabitacion),
+	constraint FK_estado_reserva
+	foreign key(idestadoreserva) references Ventas.Estado_Reserva(idestadoreserva)
+);
+print 'La tabla reserva creada';
+go
+
+--Crear tabla Pago
+if OBJECT_ID('Ventas.Pago', 'U') is not null
+begin
+	Drop Table Ventas.Pago;
+	print 'La tabla Ventas.Pago Eliminada'; 
+end
+go
+
+create table Ventas.Pago(
+	idpago int identity(1,1),
+	constraint PK_pago primary key(idpago),
+	idreserva int not null,
+	constraint FK_reserva_pago
+	foreign key(idreserva) references Ventas.Reserva(idreserva),
+	idmediopago int null,
+	constraint FK_medio_pago
+	foreign key(idmediopago) references Ventas.Medio_Pago(idmediopago),
+	monto decimal(10,2) not null,
+	fecha_pago datetime default getdate(),
+	num_operacion varchar(50) not null,
+	comprobante varchar(100),
+	estado_pago varchar(15) default 'Pendiente',
+	fecha_registro datetime default getdate(),
+	constraint CHK_estado_pago
+	check(estado_pago in ('Pendiente', 'Confirmado', 'Rechazado', 'Anulado'))
+
+);
+print 'la tabla pago creada';
+go
+
+--Crear tabla Paquete_Lugar
+if OBJECT_ID('Lugar.Paquete_Lugar', 'U') is not null
+begin
+	Drop Table Lugar.Paquete_Lugar;
+	print 'La tabla Lugar.Paquete_Lugar Eliminada'; 
+end
+go
+
+create table Lugar.Paquete_Lugar(
+	idpaquete int not null,
+	idlugarturistico int not null,
+	constraint PK_paquete_lugar primary key(idpaquete, idlugarturistico),
+	constraint FK_paqlugar_paquete
+	foreign key(idpaquete) references Lugar.Paquete(idpaquete) on delete cascade,
+	constraint FK_lugar_paquetelug
+	foreign key(idlugarturistico) references Lugar.Lugar_Turistico(idlugarturistico) on delete cascade,
+	orden_visita int default 1,
+	tiempo_visita int default 1,
+	tiempo_visita_horas decimal(4,2) default 2.00,
+	fecha_registro datetime default getdate()
+);
+print 'La tabla paquete lugar creada';
+go
