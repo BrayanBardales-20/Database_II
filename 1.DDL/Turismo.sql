@@ -587,7 +587,8 @@ CREATE TABLE Hospedaje.Alojamiento(
 	correo varchar(100),
 	Categoria_Estrellas tinyint,
 	fecha_registro datetime default getdate(),
-	constraint CHK_categoria_estrellas check (categoria_estrellas between 1 and 5) --solo a hoteles
+	constraint CHK_categoria_estrellas 
+	check (categoria_estrellas between 1 and 5) --solo a hoteles
 );
 print 'Tabla alojamiento creada';
 go
@@ -795,8 +796,11 @@ go
 
 create table Lugar.Tipo_Paquete(
 	idtipopaquete int identity(1,1),
-	constraint PK_tipo_paquete primary key(idtipopaquete)
-
+	constraint PK_tipo_paquete primary key(idtipopaquete),
+	nombre varchar(50) not null,
+	constraint UQ_nombre_tipo_paquete UNIQUE (nombre),
+	descripcion varchar(max),
+	fecha_registro datetime default getdate()
 );
 print 'La tabla tipo paquete creada';
 go
@@ -851,7 +855,10 @@ create table Ventas.Medio_Pago(
 	constraint CHK_tipo_medio
 	check(tipo in ('Efectivo', 'Tarjeta', 'Transferencia', 'Billetera Digital')),
 	comision_porcentaje decimal(10,2) default 0.00,
-	fecha_registro datetime default getdate()
+	estado_medio varchar(10) default 'Activo',
+	fecha_registro datetime default getdate(),
+	constraint CHK_estado_paquete
+	CHECK (estado_medio in ('Activo','Inactivo','Suspendido'))
 );
 print 'La tabla medio pago creada';
 go
@@ -895,6 +902,7 @@ create table Ventas.Reserva(
 	fecha_reserva datetime default getdate(),
 	fecha_inicio date not null,
 	fecha_termini date not null,
+	numero_persona int not null,
 	precio_total decimal(10,2) not null,
 	idestadoreserva int not null,
 	observaciones varchar(500) null,
@@ -962,9 +970,82 @@ create table Lugar.Paquete_Lugar(
 	constraint FK_lugar_paquetelug
 	foreign key(idlugarturistico) references Lugar.Lugar_Turistico(idlugarturistico) on delete cascade,
 	orden_visita int default 1,
-	tiempo_visita int default 1,
 	tiempo_visita_horas decimal(4,2) default 2.00,
 	fecha_registro datetime default getdate()
 );
 print 'La tabla paquete lugar creada';
+go
+
+--Crear tabla Paquete_hospedaje
+if OBJECT_ID('Lugar.Paquete_Hospedaje', 'U') is not null
+begin
+	Drop Table Lugar.Paquete_Hospedaje;
+	print 'La tabla Lugar.Paquete_Hospedaje Eliminada'; 
+end
+go
+
+create table Lugar.Paquete_Hospedaje (
+	idpaquete int not null,
+	idproveedor int not null,
+	constraint pk_paquete_hospedaje primary key (idpaquete, idproveedor),
+	constraint FK_paquete_paqhospedaje
+	foreign key (idpaquete) references Lugar.Paquete(idpaquete) ON DELETE CASCADE,
+	constraint FK_proveedor_paqhospedaje
+	foreign key (idproveedor) references Compras.Proveedor(idpersona) ON DELETE CASCADE,
+	noches int not null,
+	precio_noche decimal (10,2) not null,
+	fecha_registro datetime default getdate()
+);
+print 'Tabla Paquete Hospedaje Creado';
+go
+
+--Crear tabla Reserva_Habitacion
+if OBJECT_ID('Hospedaje.Reserva_Habitacion', 'U') is not null
+begin
+	Drop Table Hospedaje.Reserva_Habitacion;
+	print 'La tabla Hospedaje.Reserva_Habitacion Eliminada'; 
+end
+go
+
+CREATE TABLE Hospedaje.Reserva_Habitacion(
+	idreserva int not null,
+	idhabitacion int not null,
+	constraint PK_reserva_habitacion primary key (idreserva, idhabitacion),
+	constraint FK_reserva_habitacion
+	foreign key (idreserva) references Ventas.Reserva(idreserva) ON DELETE CASCADE,
+	constraint FK_idhab_reservahabitacion
+	foreign key (idhabitacion) references Hospedaje.Habitacion(idhabitacion) ON DELETE CASCADE,
+	fecha_checkIN date not null,
+	fecha_checkOUT date not null,
+	precio_noche decimal (10,2) not null,
+	fecha_registro datetime default getdate()
+);
+print 'Tabla Reserva Habitacion creada';
+go
+
+--Crear tabla Reserva_Transporte
+if OBJECT_ID('Transporte.Reserva_Transporte', 'U') is not null
+begin
+	Drop Table Transporte.Reserva_Transporte;
+	print 'La tabla Reserva_Transporte Eliminada'; 
+end
+go
+
+CREATE TABLE Transporte.Reserva_Transporte (
+	idreserva int not null,
+	idvehiculo int not null,
+	fecha_servicio date not null,
+	hora_inicio time not null,
+	hora_fin time not null,
+	punto_recojo varchar(200) not null,
+	punto_destino varchar(200) not null,
+	precio decimal (10,2) not null
+	constraint PK_reserva_transporte
+	PRIMARY KEY (idreserva, idvehiculo, fecha_servicio),
+	constraint FK_reserva_transporte
+	foreign key (idreserva) references Ventas.Reserva (idreserva)  ON DELETE CASCADE,
+	constraint FK_vehiculo_reserva_transporte
+	foreign key (idvehiculo) references Transporte.Vehiculo (idvehiculo) ON DELETE CASCADE
+);
+print 'Tabla Reserva Transporte Creada';
 go
