@@ -776,6 +776,9 @@ CREATE TABLE Transporte.Vehiculo(
 	precio_km decimal (10,2),
 	precio_hora decimal (10,2),
 	estado_vehiculo varchar(20) default 'Disponible',
+	idtipotransporte int not null,
+	constraint FK_transporte_tipo foreign key(idtipotransporte) 
+	references Transporte.Tipo_Transporte(idtipotransporte),
 	fecha_registro datetime default getdate(),
 	constraint PK_vehiculo primary key(idvehiculo),
 	constraint UQ_placa unique(placa),
