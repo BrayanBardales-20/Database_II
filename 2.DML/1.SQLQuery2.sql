@@ -59,3 +59,29 @@ select
 	idsubregion as idsubregion,
 	getdate() as fecha_registro
 from TURISMO_JLLB.JLLB.Ciudad
+
+--cargar datos a tabla Direccion
+select * from BJBC.Direccion
+select * FROM TURISMO_JLLB.jllb.DIRECCION
+
+DELETE BJBC.Direccion
+dbcc CHECKIDENT ('BJBC.Direccion', reseed, 0)
+ALTER TABLE BJBC.Direccion
+ALTER COLUMN altitud DECIMAL(10,2) NULL;
+
+ALTER TABLE BJBC.Direccion
+ALTER COLUMN longitud DECIMAL(11,8) NULL;
+
+INSERT INTO BJBC.Direccion
+SELECT
+    idciudad,
+    tipo_calle,
+    calle,
+    numero,
+    referencia,
+    codigo_postal,
+	GETDATE(),
+    latitud,
+    longitud,
+    altitud
+FROM TURISMO_JLLB.jllb.DIRECCION
