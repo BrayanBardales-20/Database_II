@@ -704,7 +704,7 @@ CREATE TABLE Lugar.Lugar_Turistico(
 	idlugarturistico int identity (1,1),
 	nombre varchar(200) not null,
 	descripcion varchar(max) null,
-	precio_entrada decimal(3,2) default 0.00,
+	precio_entrada decimal(10,2) default 0.00,
 	horario_apertura time not null,
 	horario_cierre time not null,
 	calificacion decimal(3,2) default 0.00,
