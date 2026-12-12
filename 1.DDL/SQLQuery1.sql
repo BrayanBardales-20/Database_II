@@ -10,4 +10,4 @@ INNER JOIN SYS.database_principals DP ON
 INNER JOIN SYS.partitions p ON T.object_id = P.object_id
 WHERE P.index_id IN (0,1)
 GROUP BY S.name, T.name, DP.name
-ORDER BY S.name, T.name
+ORDER BY S.name, T.name	
